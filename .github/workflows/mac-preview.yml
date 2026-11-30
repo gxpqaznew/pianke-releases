@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     env:
-      VERSION: 1.0.54
+      VERSION: 1.0.55
       ARCH: ${{ matrix.arch }}
       MACHINE: ${{ matrix.machine }}
     steps:
@@ -99,9 +99,32 @@ jobs:
             const result=await new Promise((resolve,reject)=>{
               const timer=setTimeout(()=>reject(Error('page check timed out')),5000);
               ws.onmessage=({data})=>{clearTimeout(timer);resolve(JSON.parse(data));};
-              ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:`(async()=>{await new Promise(resolve=>setTimeout(resolve,600));const before={cards:document.querySelectorAll('.work-card').length,mac:window.Watchroom.platform,empty:document.body.innerText.includes('片单还空着')};[...document.querySelectorAll('nav button')].find(button=>button.textContent.trim()==='神农').click();await new Promise(resolve=>setTimeout(resolve,150));return {...before,categories:document.querySelectorAll('.shennong-categories button').length};})()`,awaitPromise:true,returnByValue:true}}));
+              ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:`(async()=>{
+                const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+                await delay(600);
+                const before={cards:document.querySelectorAll('.work-card').length,mac:window.Watchroom.platform,empty:document.body.innerText.includes('片单还空着')};
+                const nav=[...document.querySelectorAll('nav button')];
+                nav.find(button=>button.textContent.trim()==='神农').click();
+                await delay(150);
+                const categories=document.querySelectorAll('.shennong-categories button').length;
+                nav.find(button=>button.textContent.trim()==='追剧').click();
+                await delay(150);
+                const sorts=document.querySelector('.watchlist-heading select').options.length;
+                nav.find(button=>button.textContent.trim()==='我的').click();
+                await delay(200);
+                const control=document.querySelector('[aria-label="启动设置"] input');
+                const initiallyOff=!!control&&!control.checked&&!control.disabled;
+                let enabled,disabled;
+                try{enabled=await window.Watchroom.loginStartup(true);}
+                finally{disabled=await window.Watchroom.loginStartup(false);}
+                return {...before,categories,sorts,initiallyOff,enabled,disabled};
+              })()`,awaitPromise:true,returnByValue:true}}));
             });
-            assert.deepEqual(result.result.result.value,{cards:0,mac:'mac',empty:true,categories:7});
+            if(result.result.exceptionDetails)throw Error(result.result.result.description);
+            const {enabled,...actual}=result.result.result.value;
+            console.log('Mac login item after enabling:',enabled);
+            assert.ok(['on','approval'].includes(enabled));
+            assert.deepEqual(actual,{cards:0,mac:'mac',empty:true,categories:7,sorts:6,initiallyOff:true,disabled:'off'});
           } finally {ws.close();}
           JS
       - name: Save Mac preview package
