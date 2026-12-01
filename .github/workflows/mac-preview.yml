@@ -97,7 +97,7 @@ jobs:
           await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
           try {
             const result=await new Promise((resolve,reject)=>{
-              const timer=setTimeout(()=>reject(Error('page check timed out')),5000);
+              const timer=setTimeout(()=>reject(Error('page check timed out')),18000);
               ws.onmessage=({data})=>{clearTimeout(timer);resolve(JSON.parse(data));};
               ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:`(async()=>{
                 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -111,20 +111,23 @@ jobs:
                 await delay(150);
                 const sorts=document.querySelector('.watchlist-heading select').options.length;
                 nav.find(button=>button.textContent.trim()==='我的').click();
-                await delay(200);
-                const control=document.querySelector('[aria-label="启动设置"] input');
+                const startupControl=()=>document.querySelector('[aria-label="启动设置"] input');
+                for(let attempt=0;attempt<40&&(!startupControl()||startupControl().disabled);attempt++)await delay(150);
+                const control=startupControl();
                 const initiallyOff=!!control&&!control.checked&&!control.disabled;
+                const cloud=document.querySelector('[aria-label="坚果云同步"]')?.textContent||'';
+                const webdavSchedule=cloud.includes('约每 4 小时')&&cloud.includes('约 30 分钟');
                 let enabled,disabled;
                 try{enabled=await window.Watchroom.loginStartup(true);}
                 finally{disabled=await window.Watchroom.loginStartup(false);}
-                return {...before,categories,sorts,initiallyOff,enabled,disabled};
+                return {...before,categories,sorts,initiallyOff,webdavSchedule,enabled,disabled};
               })()`,awaitPromise:true,returnByValue:true}}));
             });
             if(result.result.exceptionDetails)throw Error(result.result.result.description);
             const {enabled,...actual}=result.result.result.value;
             console.log('Mac login item after enabling:',enabled);
             assert.ok(['on','approval'].includes(enabled));
-            assert.deepEqual(actual,{cards:0,mac:'mac',empty:true,categories:7,sorts:6,initiallyOff:true,disabled:'off'});
+            assert.deepEqual(actual,{cards:0,mac:'mac',empty:true,categories:7,sorts:6,initiallyOff:true,webdavSchedule:true,disabled:'off'});
           } finally {ws.close();}
           JS
       - name: Save Mac preview package
@@ -146,7 +149,7 @@ jobs:
           file="$RUNNER_TEMP/output/$name"
           test "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
           digest="sha256:$(shasum -a 256 "$file" | cut -d ' ' -f1)"
-          gh release upload "$tag" "$file" --repo "$GITHUB_REPOSITORY"
+          gh release upload "$tag" "$file" --repo "$GITHUB_REPOSITORY" --clobber
           actual="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets | jq -er --arg name "$name" '.assets[]|select(.name==$name and .state=="uploaded")|.digest')"
           test "$actual" = "$digest"
           printf '%s  %s\n' "$digest" "$name"
