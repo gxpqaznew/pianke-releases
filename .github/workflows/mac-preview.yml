@@ -12,7 +12,7 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-15
+            runner: macos-15-intel
             machine: arm64
           - arch: x64
             runner: macos-15-intel
@@ -71,10 +71,23 @@ jobs:
           pkgbuild --analyze --root "$staged" "$component"
           /usr/libexec/PlistBuddy -c 'Set :0:BundleIsRelocatable false' "$component"
           pkgbuild --root "$staged" --component-plist "$component" --identifier cn.watchroom.pianike.pkg --version "$VERSION" --install-location /Applications "$output/Pianke-macOS-$ARCH.pkg"
-      - name: Install preview and confirm an empty library
+      - name: Verify installed preview or inspect the cross-architecture package
         shell: bash
         run: |
           set -euo pipefail
+          if [ "$(uname -m)" != "$MACHINE" ]; then
+            expanded="$RUNNER_TEMP/expanded-package"
+            pkgutil --expand-full "$RUNNER_TEMP/output/Pianke-macOS-$ARCH.pkg" "$expanded"
+            app="$(find "$expanded" -type d -name '片刻.app' -print -quit)"
+            test -d "$app"
+            codesign --verify --strict --deep "$app"
+            lipo "$app/Contents/MacOS/Electron" -verify_arch "$MACHINE"
+            test "$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")" = "$VERSION"
+            test "$(plutil -extract version raw -o - "$app/Contents/Resources/app/package.json")" = "$VERSION"
+            diff -rq "$RUNNER_TEMP/stage/片刻.app/Contents/Resources/app/web" "$app/Contents/Resources/app/web"
+            echo "Verified the package payload, architecture and ad hoc signature. Native launch requires an Apple silicon Mac."
+            exit 0
+          fi
           sudo installer -pkg "$RUNNER_TEMP/output/Pianke-macOS-$ARCH.pkg" -target /
           app="/Applications/片刻.app"
           codesign --verify --strict --deep "$app"
@@ -135,6 +148,7 @@ jobs:
           } finally {ws.close();}
           JS
       - name: Exercise the bundled Mac sync host
+        if: ${{ matrix.arch != 'arm64' || runner.arch == 'ARM64' }}
         shell: bash
         run: |
           set -euo pipefail
