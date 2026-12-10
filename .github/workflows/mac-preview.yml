@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     env:
-      VERSION: 1.0.64
+      VERSION: 1.0.65
       ARCH: ${{ matrix.arch }}
       MACHINE: ${{ matrix.machine }}
     steps:
@@ -119,7 +119,7 @@ jobs:
                 for(let attempt=0;attempt<40&&(!startupControl()||startupControl().disabled);attempt++)await delay(150);
                 const control=startupControl();
                 const initiallyOff=!!control&&!control.checked&&!control.disabled;
-                const cloud=document.querySelector('[aria-label="坚果云同步"]')?.textContent||'';
+                const cloud=document.querySelector('[aria-label="云同步"]')?.textContent||'';
                 const webdavSchedule=cloud.includes('约每 12 小时')&&cloud.includes('约 2 小时')&&cloud.includes('下载 250 MB');
                 let enabled,disabled;
                 try{enabled=await window.Watchroom.loginStartup(true);}
