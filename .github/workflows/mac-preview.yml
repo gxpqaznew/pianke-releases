@@ -12,7 +12,7 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-15-intel
+            runner: macos-26
             machine: arm64
           - arch: x64
             runner: macos-15-intel
@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     env:
-      VERSION: 1.0.71
+      VERSION: 1.0.72
       ARCH: ${{ matrix.arch }}
       MACHINE: ${{ matrix.machine }}
     steps:
@@ -117,6 +117,10 @@ jobs:
                 await delay(600);
                 const before={cards:document.querySelectorAll('.work-card').length,mac:window.Watchroom.platform,empty:document.body.innerText.includes('片单还空着')};
                 const nav=[...document.querySelectorAll('nav button')];
+                if(nav.some(button=>button.textContent.trim()==='发现'))throw Error('Unexpected discovery tab');
+                nav.find(button=>button.textContent.trim()==='已完结').click();
+                await delay(150);
+                if(!document.querySelector('[aria-label="已完结片单"]')?.textContent.includes('还没有已完结的剧'))throw Error('Expected an empty finished shelf');
                 nav.find(button=>button.textContent.trim()==='神农').click();
                 await delay(150);
                 const categories=document.querySelectorAll('.shennong-categories button').length;
