@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     env:
-      VERSION: 1.0.76
+      VERSION: 1.0.77
       ARCH: ${{ matrix.arch }}
       MACHINE: ${{ matrix.machine }}
     steps:
@@ -115,7 +115,7 @@ jobs:
               ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:`(async()=>{
                 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
                 await delay(600);
-                const before={cards:document.querySelectorAll('.work-card').length,mac:window.Watchroom.platform,empty:document.body.innerText.includes('片单还空着')};
+                const before={cards:document.querySelectorAll('.media-card, .work-card').length,mac:window.Watchroom.platform,empty:document.body.innerText.includes('片单还空着')};
                 const nav=[...document.querySelectorAll('nav button')];
                 if(nav.some(button=>button.textContent.trim()==='发现'))throw Error('Unexpected discovery tab');
                 nav.find(button=>button.textContent.trim()==='已完结').click();
@@ -126,7 +126,7 @@ jobs:
                 const categories=document.querySelectorAll('.shennong-categories button').length;
                 nav.find(button=>button.textContent.trim()==='追剧').click();
                 await delay(150);
-                const sorts=document.querySelector('.watchlist-heading select').options.length;
+                const sorts=document.querySelector('[aria-label="追剧片单排序"]').options.length;
                 nav.find(button=>button.textContent.trim()==='红果收藏').click();
                 await delay(150);
                 const favorites=document.querySelector('[aria-label="红果收藏列表"]');
