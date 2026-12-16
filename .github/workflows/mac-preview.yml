@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     env:
-      VERSION: 1.0.85
+      VERSION: 1.0.86
       ARCH: ${{ matrix.arch }}
       MACHINE: ${{ matrix.machine }}
     steps:
@@ -55,6 +55,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$pl"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" "$pl"
           test "$(plutil -extract version raw -o - "$app/Contents/Resources/app/package.json")" = "$VERSION"
+          /usr/libexec/PlistBuddy -c 'Add :NSAppleEventsUsageDescription string 用于在红果桌面搜索您选中的剧名。' "$pl"
+          node -e "process.stdout.write(require(process.argv[1]).macSearch)" "$app/Contents/Resources/app/hongguo-open.cjs" > "$RUNNER_TEMP/hongguo.applescript"
+          osacompile -o "$RUNNER_TEMP/hongguo.scpt" "$RUNNER_TEMP/hongguo.applescript"
           lipo "$app/Contents/MacOS/Electron" -verify_arch "$MACHINE"
           while IFS= read -r -d '' item; do codesign --force --sign - "$item"; done < <(
            find "$app/Contents/Frameworks" -type f \( -name '*.dylib' -o -name '*.node' -o -name chrome_crashpad_handler -o -name ShipIt \) -print0
