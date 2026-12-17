@@ -1,38 +1,38 @@
 {
-  "tag_name": "v1.0.86",
+  "tag_name": "v1.0.87",
   "draft": false,
   "prerelease": false,
-  "body": "- 红果新季、分集和收藏可优先交给本机应用。「我的 → 红果播放」可切换回原链接。\n- Windows 尝试在红果桌面中按剧名搜索，结果唯一且同名时打开详情。Mac 需要另行安装兼容客户端，自动搜索可能需要自动化和辅助功能权限。\n- 安卓优先请求官方红果打开原链接。未接收时可复制剧名并打开应用搜索。第三方客户端实际支持的直达范围以设备为准。\n- 首次安装为空片库。Mac Apple 芯片和 Intel 均为未公证测试安装包。",
+  "body": "- 「我的 → 应用联动」提供适合本机的推荐应用下载页，可选红果播放方式并开启进度回传。\n- 兼容的红果桌面支持返回片刻时读取已关联作品，加入继续观看并记录集号与播放时间。末集完播标记、总集数和播放时长符合条件才自动推进连续下一季。无关观看不会加入片库。\n- 手机可以通过片刻云同步查看电脑端进度，无法读取官方 App 私有历史。Mac 需另有兼容客户端或使用云同步。\n- 首次安装为空片库。Mac Apple 芯片和 Intel 均为未公证测试安装包。",
   "assets": [
     {
       "name": "Pianke-Android.apk",
-      "size": 2880761,
-      "digest": "sha256:d36225fcb1b2dc3908549bef7940089c983ed905d472e69e79ad20078e13fef5",
-      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.86/Pianke-Android.apk"
+      "size": 2884857,
+      "digest": "sha256:3564e44a53e24863e5e4cba50c62ed4992814b048a7480d4de969cdf5752580f",
+      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.87/Pianke-Android.apk"
     },
     {
       "name": "Pianke-Windows-x64-Setup.exe",
-      "size": 149992888,
-      "digest": "sha256:59ffa0b043737c026c58577f3b4da3f40b477f0a26425ef4d8e075ba4e93ebfb",
-      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.86/Pianke-Windows-x64-Setup.exe"
+      "size": 149994768,
+      "digest": "sha256:0be35a8b19574e0dc7c2268c1d147bdb6e16e573c69a5ddb91a8fae217058a67",
+      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.87/Pianke-Windows-x64-Setup.exe"
     },
     {
       "name": "Pianke-Windows-x64-Portable.zip",
-      "size": 150347000,
-      "digest": "sha256:0a3fb69eab5c7d927a8ec252c4b7478e4cf46d2da7c276d70b7e6fe1ed684f5c",
-      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.86/Pianke-Windows-x64-Portable.zip"
+      "size": 150348874,
+      "digest": "sha256:8d79c99386a6c29ccb14ca897b8c1cd1e8f40cd3074c73678dd71b86f4945d09",
+      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.87/Pianke-Windows-x64-Portable.zip"
     },
     {
       "name": "Pianke-macOS-arm64.pkg",
-      "size": 118862049,
-      "digest": "sha256:15d429586965751b690893f313164dd80bc25b4260ece5857caca59d16da42dc",
-      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.86/Pianke-macOS-arm64.pkg"
+      "size": 118860094,
+      "digest": "sha256:ceea3ec3326dff52ce6a660c29fb81461aefe15931f4477ad8aeaed76427b841",
+      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.87/Pianke-macOS-arm64.pkg"
     },
     {
       "name": "Pianke-macOS-x64.pkg",
-      "size": 123894107,
-      "digest": "sha256:cc1a6d42f6aba8d22b1e1b585f901d059886999443cdfceb1ad1dca85612134c",
-      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.86/Pianke-macOS-x64.pkg"
+      "size": 123899000,
+      "digest": "sha256:a28cb2ae2282501185f388a6edda525abe96bc74c6105ebbcaef734186d5a028",
+      "browser_download_url": "https://github.com/gxpqaznew/pianke-releases/releases/download/v1.0.87/Pianke-macOS-x64.pkg"
     }
   ]
 }
