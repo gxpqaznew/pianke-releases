@@ -14,10 +14,13 @@ jobs:
           - arch: arm64
             runner: macos-15
             machine: arm64
+          - arch: x64
+            runner: macos-15-intel
+            machine: x86_64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     env:
-      VERSION: 1.0.89
+      VERSION: 1.0.90
       ARCH: ${{ matrix.arch }}
       MACHINE: ${{ matrix.machine }}
     steps:
@@ -38,11 +41,11 @@ jobs:
           info="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)"
           test "$(jq -r .isDraft <<< "$info")" = true
           cd "$RUNNER_TEMP"
-          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p inputs89.zip -O inputs89.zip
-          echo "f9d086d32a7aebed206bf8adc20b0f4d8d7ad73283e04536666162c5e6addd3e  inputs89.zip" | shasum -a 256 -c
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p inputs90.zip -O inputs90.zip
+          echo "beb26b5db1fc8c8dccfb6e33a3fa407442f0a46f243de4b98c121f08986e56cb  inputs90.zip" | shasum -a 256 -c
           win="Pianke-Windows-x64-Setup.exe"
           if [[ "$ARCH" == x64 ]]; then win="Pianke-Windows-x64-Portable.zip"; fi
-          gh release download v1.0.88 -R "$GITHUB_REPOSITORY" -p "$win" -O previous.bin
+          gh release download v1.0.89 -R "$GITHUB_REPOSITORY" -p "$win" -O previous.bin
           runtime="electron-v43.4.1-darwin-$ARCH.zip"
           curl -fLsS --retry 3 "https://github.com/electron/electron/releases/download/v43.4.1/$runtime" -o "$runtime"
           python3 - "$ARCH" "$win" <<'ASSEMBLE'
@@ -50,7 +53,7 @@ jobs:
           def digest(data):
               return hashlib.sha256(data).hexdigest()
           arch, windows = sys.argv[1:]
-          with zipfile.ZipFile('inputs89.zip') as source:
+          with zipfile.ZipFile('inputs90.zip') as source:
               manifest = json.loads(source.read('manifest.json'))
               old_hash, new_hash, operations = manifest[windows]
               old = pathlib.Path('previous.bin').read_bytes()
