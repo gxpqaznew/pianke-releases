@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     env:
-      VERSION: 1.0.88
+      VERSION: 1.0.89
       ARCH: ${{ matrix.arch }}
       MACHINE: ${{ matrix.machine }}
     steps:
@@ -40,10 +40,54 @@ jobs:
           mkdir -p "$output"
           info="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)"
           test "$(jq -r .isDraft <<< "$info")" = true
-          digest="$(jq -er --arg file "$name" '.assets[]|select(.name==$file and .state=="uploaded")|.digest' <<< "$info")"
-          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name" --output "$seed"
-          printf '%s  %s\n' "${digest#sha256:}" "$seed" | shasum -a 256 -c
+          cd "$RUNNER_TEMP"
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p inputs89.zip -O inputs89.zip
+          echo "f9d086d32a7aebed206bf8adc20b0f4d8d7ad73283e04536666162c5e6addd3e  inputs89.zip" | shasum -a 256 -c
+          win="Pianke-Windows-x64-Setup.exe"
+          if [[ "$ARCH" == x64 ]]; then win="Pianke-Windows-x64-Portable.zip"; fi
+          gh release download v1.0.88 -R "$GITHUB_REPOSITORY" -p "$win" -O previous.bin
+          runtime="electron-v43.4.1-darwin-$ARCH.zip"
+          curl -fLsS --retry 3 "https://github.com/electron/electron/releases/download/v43.4.1/$runtime" -o "$runtime"
+          python3 - "$ARCH" "$win" <<'ASSEMBLE'
+          import hashlib, json, pathlib, sys, zipfile
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+          arch, windows = sys.argv[1:]
+          with zipfile.ZipFile('inputs89.zip') as source:
+              manifest = json.loads(source.read('manifest.json'))
+              old_hash, new_hash, operations = manifest[windows]
+              old = pathlib.Path('previous.bin').read_bytes()
+              assert digest(old) == old_hash
+              patch = source.read(windows+'.diff')
+              pos = 0
+              output = bytearray()
+              for start, size in operations:
+                  if start == -1:
+                      output += patch[pos:pos+size]
+                      pos += size
+                  else:
+                      output += old[start:start+size]
+              assert pos == len(patch) and digest(output) == new_hash
+              pathlib.Path(windows).write_bytes(output)
+              runtime, expected, entries = manifest[arch]
+              assert digest(pathlib.Path(runtime).read_bytes()) == expected
+              with zipfile.ZipFile(runtime) as base, zipfile.ZipFile('seed.zip','w') as seed:
+                  for name, (original, checksum, attr, system) in entries.items():
+                      body = base.read(original) if original else source.read('custom/'+name)
+                      assert digest(body) == checksum, name
+                      entry = zipfile.ZipInfo(name)
+                      entry.create_system = system
+                      entry.external_attr = attr
+                      seed.writestr(entry,body)
+              with zipfile.ZipFile('seed.zip') as result:
+                  for entry in result.infolist():
+                      _, checksum, attr, system = entries[entry.filename]
+                      assert entry.create_system == system and entry.external_attr == attr
+                      assert digest(result.read(entry)) == checksum
+          print('Verified all installer inputs for', arch)
+          ASSEMBLE
+          gh release upload "$tag" "$win" -R "$GITHUB_REPOSITORY" --clobber
+          cd "$GITHUB_WORKSPACE"
           ditto -x -k "$seed" "$RUNNER_TEMP/unpacked"
           app="$RUNNER_TEMP/unpacked/片刻.app"
           web="$app/Contents/Resources/app/web"
