@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     env:
-      VERSION: 1.0.94
+      VERSION: 1.0.95
       ARCH: ${{ matrix.arch }}
       MACHINE: ${{ matrix.machine }}
     steps:
@@ -41,11 +41,11 @@ jobs:
           info="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)"
           test "$(jq -r .isDraft <<< "$info")" = true
           cd "$RUNNER_TEMP"
-          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p inputs94.zip -O inputs94.zip
-          echo "655910c9bf2da28ad55b0dfc44f1445e82b271bc137202d48fe82ae3e56ec5db  inputs94.zip" | shasum -a 256 -c
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p inputs95.zip -O inputs95.zip
+          echo "87c203369e9844d77946359d75f7b2762d72980b82f875da92461f5bcb23e3dd  inputs95.zip" | shasum -a 256 -c
           win="Pianke-Windows-x64-Setup.exe"
           if [[ "$ARCH" == x64 ]]; then win="Pianke-Windows-x64-Portable.zip"; fi
-          gh release download v1.0.93 -R "$GITHUB_REPOSITORY" -p "$win" -O previous.bin
+          gh release download v1.0.94 -R "$GITHUB_REPOSITORY" -p "$win" -O previous.bin
           runtime="electron-v43.4.1-darwin-$ARCH.zip"
           curl -fLsS --retry 3 "https://github.com/electron/electron/releases/download/v43.4.1/$runtime" -o "$runtime"
           python3 - "$ARCH" "$win" <<'ASSEMBLE'
@@ -53,7 +53,7 @@ jobs:
           def digest(data):
               return hashlib.sha256(data).hexdigest()
           arch, windows = sys.argv[1:]
-          with zipfile.ZipFile('inputs94.zip') as source:
+          with zipfile.ZipFile('inputs95.zip') as source:
               manifest = json.loads(source.read('manifest.json'))
               old_hash, new_hash, operations = manifest[windows]
               old = pathlib.Path('previous.bin').read_bytes()
